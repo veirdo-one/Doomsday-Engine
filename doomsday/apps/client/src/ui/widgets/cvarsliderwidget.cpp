@@ -87,6 +87,6 @@ void CVarSliderWidget::setCVarValueFromWidget()
     }
     else
     {
-        CVar_SetInteger(d->var(), round<int>(value()));
+        CVar_SetInteger(d->var(), de::round<int>(value()));
     }
 }

@@ -108,6 +108,21 @@ static QVector<bool> usedChannels;
 static Mix_Music* lastMusic;
 //static dd_bool playingMusic = false;
 
+// Streaming buffers play a silent looping chunk, which a channel effect replaces
+// with the data produced by the buffer's stream function.
+static Uint8 streamSilence[16384];
+
+static void streamEffect(int, void *stream, int len, void *udata)
+{
+    sfxbuffer_t *buf = static_cast<sfxbuffer_t *>(udata);
+    if (buf && buf->sample)
+    {
+        sfxstreamfunc_t func = reinterpret_cast<sfxstreamfunc_t>(buf->sample->data);
+        if (func && func(buf, stream, len)) return;
+    }
+    std::memset(stream, 0, len); // Nothing available, play silence.
+}
+
 // CODE --------------------------------------------------------------------
 
 /**
@@ -263,11 +278,17 @@ sfxbuffer_t* DS_SDLMixer_SFX_CreateBuffer(int flags, int bits, int rate)
 
 void DS_SDLMixer_SFX_DestroyBuffer(sfxbuffer_t* buf)
 {
+    if (!buf) return;
+
     Mix_HaltChannel(buf->cursor);
+    if (buf->flags & SFXBF_STREAM)
+    {
+        Mix_UnregisterAllEffects(buf->cursor);
+        if (buf->ptr) Mix_FreeChunk((Mix_Chunk *) buf->ptr);
+    }
     usedChannels[buf->cursor] = false;
 
-    if (buf)
-        Z_Free(buf);
+    Z_Free(buf);
 }
 
 void DS_SDLMixer_SFX_Load(sfxbuffer_t* buf, struct sfxsample_s* sample)
@@ -278,6 +299,13 @@ void DS_SDLMixer_SFX_Load(sfxbuffer_t* buf, struct sfxsample_s* sample)
 
     if (!buf || !sample)
         return; // Wha?
+
+    if (buf->flags & SFXBF_STREAM)
+    {
+        // The sample's data is the stream function; there is nothing to convert.
+        buf->sample = sample;
+        return;
+    }
 
     // Does the buffer already have a sample loaded?
     if (buf->sample)
@@ -366,6 +394,20 @@ void DS_SDLMixer_SFX_Play(sfxbuffer_t* buf)
     if (!buf || !buf->sample)
         return;
 
+    if (buf->flags & SFXBF_STREAM)
+    {
+        if (!buf->ptr)
+        {
+            buf->ptr = Mix_QuickLoad_RAW(streamSilence, sizeof(streamSilence));
+        }
+        Mix_UnregisterAllEffects(buf->cursor);
+        Mix_RegisterEffect(buf->cursor, streamEffect, NULL, buf);
+        Mix_Volume(buf->cursor, buf->written);
+        Mix_PlayChannel(buf->cursor, (Mix_Chunk *) buf->ptr, -1);
+        buf->flags |= SFXBF_PLAYING;
+        return;
+    }
+
     // Update the volume at which the sample will be played.
     Mix_Volume(buf->cursor, buf->written);
     Mix_PlayChannel(buf->cursor, (Mix_Chunk *) buf->ptr, (buf->flags & SFXBF_REPEAT ? -1 : 0));
@@ -383,6 +425,10 @@ void DS_SDLMixer_SFX_Stop(sfxbuffer_t* buf)
         return;
 
     Mix_HaltChannel(buf->cursor);
+    if (buf->flags & SFXBF_STREAM)
+    {
+        Mix_UnregisterAllEffects(buf->cursor);
+    }
     buf->flags &= ~SFXBF_PLAYING;
 }
 
@@ -392,6 +438,10 @@ void DS_SDLMixer_SFX_Refresh(sfxbuffer_t* buf)
 
     // Can only be done if there is a sample and the buffer is playing.
     if (!buf || !buf->sample || !(buf->flags & SFXBF_PLAYING))
+        return;
+
+    // Streams play until stopped.
+    if (buf->flags & SFXBF_STREAM)
         return;
 
     nowTime = Timer_RealMilliseconds();

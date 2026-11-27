@@ -20,6 +20,27 @@
 #if !defined (DENG_IOS)
 
 #include <AppKit/AppKit.h>
+#include <CoreGraphics/CoreGraphics.h>
+
+void Cursor_TakeMouseDelta(int *dx, int *dy);
+
+void Cursor_SetRelativeMode(bool relative)
+{
+    CGAssociateMouseAndMouseCursorPosition(relative ? false : true);
+    if (relative)
+    {
+        int dx, dy;
+        Cursor_TakeMouseDelta(&dx, &dy); // discard anything accumulated before
+    }
+}
+
+void Cursor_TakeMouseDelta(int *dx, int *dy)
+{
+    int32_t x = 0, y = 0;
+    CGGetLastMouseDelta(&x, &y);
+    *dx = x;
+    *dy = y;
+}
 
 void Cursor_Show(bool show)
 {

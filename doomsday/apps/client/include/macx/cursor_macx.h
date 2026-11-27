@@ -29,6 +29,19 @@
  */
 void Cursor_Show(bool show);
 
+/**
+ * Detach the mouse cursor from mouse movement. While detached, the cursor stays
+ * put and relative movement is available via Cursor_TakeMouseDelta().
+ *
+ * @param relative  @c true to detach, @c false to restore normal behavior.
+ */
+void Cursor_SetRelativeMode(bool relative);
+
+/**
+ * Gets the mouse movement since the previous call.
+ */
+void Cursor_TakeMouseDelta(int *dx, int *dy);
+
 #endif
 
 #endif // CLIENT_MACX_CURSOR_H

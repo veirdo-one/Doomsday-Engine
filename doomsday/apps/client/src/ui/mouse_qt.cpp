@@ -68,7 +68,16 @@ static void Mouse_Qt_Poll()
 {
     if (!mouseTrapped) return;
 
-#if !defined (DENG_MOBILE)
+#if defined (MACOSX)
+    // Warping the cursor to the window center is unreliable on recent macOS
+    // versions, which causes constant phantom movement. Use raw deltas instead.
+    int dx = 0, dy = 0;
+    Cursor_TakeMouseDelta(&dx, &dy);
+    if (dx || dy)
+    {
+        Mouse_Qt_SubmitMotion(IMA_POINTER, dx, dy);
+    }
+#elif !defined (DENG_MOBILE)
     ClientWindow *win = ClientWindowSystem::mainPtr();
     if (!win) return; // Hmm?
 
@@ -150,7 +159,11 @@ static void Mouse_Qt_InitTrap()
 #if !defined (DENG_MOBILE)
     auto &window = ClientWindowSystem::main();
 
+#if defined (MACOSX)
+    Cursor_SetRelativeMode(true);
+#else
     QCursor::setPos(window.mapToGlobal(window.geometry().center()));
+#endif
     window.setMouseGrabEnabled(true);
     window.setKeyboardGrabEnabled(true);
 
@@ -162,6 +175,9 @@ static void Mouse_Qt_DeinitTrap()
 {
 #if !defined (DENG_MOBILE)
     auto &window = ClientWindowSystem::main();
+#if defined (MACOSX)
+    Cursor_SetRelativeMode(false);
+#endif
     window.setMouseGrabEnabled(false);
     window.setKeyboardGrabEnabled(false);
 
