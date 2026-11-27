@@ -44,6 +44,12 @@ cp -L "$BREW/opt/sdl3/lib/libSDL3.0.dylib" "$FW/libSDL3.dylib"
 chmod u+w "$FW/libSDL3.dylib"
 install_name_tool -id @rpath/libSDL3.dylib "$FW/libSDL3.dylib" 2>/dev/null
 
+# License files travel with the app.
+RES="$PREFIX/Doomsday.app/Contents/Resources"
+cp "$SRC/gpl-3.0.txt" "$RES/GPL-3.0.txt"
+cp "$SRC/lgpl-3.0.txt" "$RES/LGPL-3.0.txt"
+cp "$SRC/build/macx/license/README.txt" "$SRC/build/macx/license/THIRD-PARTY-NOTICES.txt" "$RES/"
+
 python3 "$SRC/build/macx/fix_bundle_deps.py" "$PREFIX/Doomsday.app"
 codesign --force --deep -s - "$PREFIX/Doomsday Shell.app"
 

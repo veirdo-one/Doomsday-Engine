@@ -1,0 +1,87 @@
+Third-Party Notices
+===================
+
+Doomsday.app contains the following third-party components. Each is distributed
+under its own license; the license terms of each component apply to that
+component. The source code of each component is available from its upstream
+project, and from the Homebrew formula it was taken from (https://brew.sh).
+
+Components from the Doomsday source tree
+----------------------------------------
+
+Open Asset Import Library (assimp), customized fork
+    BSD 3-Clause license. Source: doomsday/external/assimp in the Doomsday
+    source (https://github.com/skyjake/assimp); upstream
+    https://github.com/assimp/assimp
+
+FluidSynth (embedded copy, audio_fluidsynth plugin)
+    GNU Library General Public License, version 2 (LGPL); the license text is
+    in doomsday/external/fluidsynth/COPYING.
+    Source: doomsday/external/fluidsynth; upstream https://www.fluidsynth.org
+
+GeneralUser GS soundfont (default music soundfont)
+    By S. Christian Collins. Distributed under its own license, which is
+    included with the soundfont in the net.dengine.client.pack package
+    (audio/GeneralUser GS.471/LICENSE.txt).
+
+Libraries bundled in Contents/Frameworks and Contents/PlugIns
+-------------------------------------------------------------
+
+Qt 5 (QtCore, QtGui, QtWidgets, QtOpenGL, QtNetwork, QtDBus, QtPrintSupport,
+QtQml, QtQuick, QtSvg and the platform plugins)
+    GNU Lesser General Public License (LGPL) version 3. https://www.qt.io
+    Qt Virtual Keyboard (QtVirtualKeyboard) is licensed under the GNU General
+    Public License version 3.
+
+SDL 3 (libSDL3), sdl2-compat (libSDL2), SDL2_mixer
+    zlib license. https://libsdl.org
+
+GLib, GThread (libglib, libgthread)
+    GNU Lesser General Public License 2.1 or later.
+
+GNU gettext runtime (libintl)
+    GNU Lesser General Public License 2.1 or later.
+
+FluidSynth (libfluidsynth, used by SDL2_mixer)
+    GNU Lesser General Public License 2.1 or later.
+
+Game Music Emu (libgme), libxmp, libsndfile
+    GNU Lesser General Public License 2.1 or later.
+
+mpg123 (libmpg123), LAME (libmp3lame)
+    GNU Lesser General Public License.
+
+PortAudio (libportaudio)
+    MIT-style license.
+
+GNU Readline (libreadline)
+    GNU General Public License version 3 or later.
+
+FreeType (libfreetype)
+    FreeType License (BSD-style) or GNU General Public License version 2.
+
+libpng, libjpeg, libtiff, libwebp (libsharpyuv, libwebp*)
+    PNG Reference Library license; IJG/BSD-style license (libjpeg); libtiff
+    license (BSD-style); BSD 3-Clause license (libwebp).
+
+PCRE2 (libpcre2-8, libpcre2-16)
+    BSD 3-Clause license.
+
+Xiph.Org libraries (libogg, libvorbis, libvorbisenc, libvorbisfile, libFLAC),
+Opus (libopus, libopusfile), WavPack (libwavpack)
+    BSD 3-Clause (or BSD-style) licenses.
+
+Brotli (libbrotlicommon, libbrotlidec), md4c (libmd4c)
+    MIT license.
+
+Zstandard (libzstd)
+    BSD 3-Clause license or GNU General Public License version 2.
+
+XZ Utils (liblzma)
+    BSD Zero-Clause license (public domain).
+
+Not included
+------------
+
+The proprietary FMOD audio library and any game data (WAD files) are not
+included in this package.
