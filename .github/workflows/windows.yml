@@ -72,7 +72,7 @@ jobs:
             -DQMAKE="$qmake" `
             -DSDL2_DIR="$PWD/deps" `
             -DDIRECTX_DIR="$PWD/dx" `
-            -DDENG_BUILD=$env:BUILD_NUMBER `
+            "-DDENG_BUILD=$($env:BUILD_NUMBER)" `
             -DDENG_ENABLE_TURBO=OFF `
             -DDENG_ENABLE_COTIRE=OFF `
             -DDENG_ENABLE_SDK=OFF `
