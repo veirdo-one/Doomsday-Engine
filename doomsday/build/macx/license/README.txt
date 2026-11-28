@@ -70,17 +70,20 @@ Hexen). The proprietary FMOD audio library is not included either.
 Credits
 -------
 
-Doomsday Engine was created by Jaakko Keränen (skyjake), and is developed by him
-and the Doomsday contributors. Doomsday Engine is copyright (c) 2003-2021 Jaakko
-Keränen et al.
+  1. Jaakko Keränen (skyjake): creator and main developer of Doomsday Engine
+     since 2003, and author of the engine and its libraries.
+     https://dengine.net  https://github.com/skyjake/Doomsday-Engine
 
-    https://dengine.net
-    https://github.com/skyjake/Doomsday-Engine
+  2. The Doomsday contributors: everyone who has contributed code, models,
+     textures, translations, testing and ideas to the project over the years.
 
-This package: the macOS Apple Silicon packaging, the particle roll feature and the related
-fixes listed above were made by Veirdo (requirements, testing and releases) with
-the help of an AI assistant (GitHub Copilot in Visual Studio Code; the model
-selected in the editor was Claude Sonnet 5.5).
+  3. This package (macOS Apple Silicon): packaging, the particle roll feature and the
+     related fixes listed above, by Veirdo (requirements, testing and releases),
+     with the help of an AI assistant (GitHub Copilot in Visual Studio Code; the
+     model selected in the editor was Claude Sonnet 5.5).
+
+Doomsday Engine is copyright (c) 2003-2021 Jaakko Keränen et al. The porter makes
+no claim of copyright over it.
 
 Running the app
 ---------------
