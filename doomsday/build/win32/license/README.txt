@@ -4,7 +4,7 @@ Doomsday Engine 2.3.3 (Candidate, build 3870) for Windows (64-bit)
 Doomsday Engine is a free, portable, enhanced source port of id Software's
 Doom and Doom II, and of Raven Software's Heretic and Hexen.
 
-Doomsday Engine is copyright (c) 2003-2021 Jaakko Keranen and contributors.
+Doomsday Engine is copyright (c) 2003-2021 Jaakko Keränen and contributors.
 It is free software released under the GNU General Public License; the Doomsday
 libraries are released under the GNU Lesser General Public License. The full
 license texts are included with this package:
@@ -75,6 +75,21 @@ Game data
 This package does not include any game data. You need your own copy of the
 original game data (for example the WAD files of Doom, Doom II, Heretic or
 Hexen).
+
+Credits
+-------
+
+Doomsday Engine was created by Jaakko Keränen (skyjake), and is developed by him
+and the Doomsday contributors. Doomsday Engine is copyright (c) 2003-2021 Jaakko
+Keränen et al.
+
+    https://dengine.net
+    https://github.com/skyjake/Doomsday-Engine
+
+This package: the Windows packaging, the particle roll feature and the related
+fixes listed above were made by Veirdo (requirements, testing and releases) with
+the help of an AI assistant (GitHub Copilot in Visual Studio Code; the model
+selected in the editor was Claude Sonnet 5.5).
 
 Running
 -------
