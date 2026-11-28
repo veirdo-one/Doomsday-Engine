@@ -49,7 +49,7 @@ jobs:
       - name: Configure
         shell: pwsh
         run: |
-          $qmake = Join-Path $env:Qt5_Dir 'bin/qmake.exe'
+          $qmake = Join-Path $env:QT_ROOT_DIR 'bin/qmake.exe'
           # DirectSound is skipped: the default audio driver is SDL_mixer and the
           # DirectX SDK is not needed that way.
           (Get-Content doomsday/apps/plugins/CMakeLists.txt) -replace 'add_subdirectory \(directsound\)', '# add_subdirectory (directsound)' |
