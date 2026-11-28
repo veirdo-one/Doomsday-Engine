@@ -241,9 +241,11 @@ ParticleInfo const *Generator::particleInfo() const
     return _pinfo;
 }
 
-static void setParticleAngles(ParticleInfo *pinfo, dint flags)
+static void setParticleAngles(ParticleInfo *pinfo, ded_ptcstage_t const &stDef)
 {
     DENG2_ASSERT(pinfo);
+
+    dint const flags = stDef.flags;
 
     if(flags & Generator::ParticleStage::ZeroYaw)
         pinfo->yaw = 0;
@@ -253,6 +255,13 @@ static void setParticleAngles(ParticleInfo *pinfo, dint flags)
         pinfo->yaw = RNG_RandFloat() * 65536;
     if(flags & Generator::ParticleStage::RandomPitch)
         pinfo->pitch = RNG_RandFloat() * 65536;
+    if(flags & Generator::ParticleStage::ZeroRoll)
+        pinfo->roll = 0;
+    if(flags & Generator::ParticleStage::RandomRoll)
+        pinfo->roll = RNG_RandFloat() * 65536;
+
+    // Each stage defines its own roll speed.
+    pinfo->rollSpeed = stDef.roll;
 }
 
 static void particleSound(fixed_t pos[3], ded_embsound_t *sound)
@@ -506,7 +515,7 @@ dint Generator::newParticle()
     }
 
     // Initial angles for the particle.
-    setParticleAngles(pinfo, def->stages[pinfo->stage].flags);
+    setParticleAngles(pinfo, def->stages[pinfo->stage]);
 
     // The other place where this gets updated is after moving over
     // a two-sided line.
@@ -621,6 +630,7 @@ void Generator::spinParticle(ParticleInfo &pinfo)
 {
     static dint const yawSigns[4]   = { 1,  1, -1, -1 };
     static dint const pitchSigns[4] = { 1, -1,  1, -1 };
+    static dint const rollSigns[4]  = { 1, -1, -1,  1 };
 
     ded_ptcstage_t const *stDef = &def->stages[pinfo.stage];
     duint const spinIndex        = uint(&pinfo - &_pinfo[id() / 8]) % 4;
@@ -629,6 +639,7 @@ void Generator::spinParticle(ParticleInfo &pinfo)
 
     dint const yawSign   =   yawSigns[spinIndex];
     dint const pitchSign = pitchSigns[spinIndex];
+    dint const rollSign  =  rollSigns[spinIndex];
 
     if(stDef->spin[0] != 0)
     {
@@ -641,6 +652,13 @@ void Generator::spinParticle(ParticleInfo &pinfo)
 
     pinfo.yaw   *= 1 - stDef->spinResistance[0];
     pinfo.pitch *= 1 - stDef->spinResistance[1];
+
+    // Billboard roll: the speed decays with resistance.
+    if(pinfo.rollSpeed != 0)
+    {
+        pinfo.roll += dint(65536 * rollSign * pinfo.rollSpeed / (360 * TICSPERSEC));
+        pinfo.rollSpeed *= 1 - stDef->rollResistance;
+    }
 }
 
 void Generator::moveParticle(dint index)
@@ -1111,7 +1129,7 @@ void Generator::runTick()
             pinfo->tics = def->stages[pinfo->stage].tics * (1 - def->stages[pinfo->stage].variance * RNG_RandFloat());
 
             // Change in particle angles?
-            setParticleAngles(pinfo, def->stages[pinfo->stage].flags);
+            setParticleAngles(pinfo, def->stages[pinfo->stage]);
 
             // Play a sound?
             particleSound(pinfo->origin, &def->stages[pinfo->stage].sound);

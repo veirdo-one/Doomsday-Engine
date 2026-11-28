@@ -512,3 +512,7 @@ Flag { ID = "ptf_zeroyaw"; Value = 0x200; }
 Flag { ID = "ptf_zeropitch"; Value = 0x400; }
 Flag { ID = "ptf_rndyaw"; Value = 0x800; }
 Flag { ID = "ptf_rndpitch"; Value = 0x1000; }
+Flag { ID = "ptf_zeroroll"; Value = 0x2000; }
+Flag { ID = "ptf_rndroll"; Value = 0x4000; }
+# ptf_randomroll is an alias of ptf_rndroll.
+Flag { ID = "ptf_randomroll"; Value = 0x4000; }

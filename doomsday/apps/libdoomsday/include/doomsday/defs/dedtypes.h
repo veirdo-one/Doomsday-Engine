@@ -85,6 +85,8 @@ typedef struct LIBDOOMSDAY_PUBLIC ded_ptcstage_s {
     float          vectorForce[3];
     float          spin[2];           // Yaw and pitch.
     float          spinResistance[2]; // Yaw and pitch.
+    float          roll;              // Billboard roll speed (degrees per second).
+    float          rollResistance;
     int            model;
     ded_string_t   frameName; // For model particles.
     ded_string_t   endFrameName;

@@ -717,23 +717,40 @@ static void drawParticles(dint rtype, bool withBlend)
             continue;
         }
 
+        // Billboard roll (counterclockwise on screen when facing the particle).
+        dfloat rollCos = 1, rollSin = 0;
+        if(pinfo.roll)
+        {
+            dfloat const rollRad = pinfo.roll * (2 * de::PIf / 65536);
+            rollCos = std::cos(rollRad);
+            rollSin = std::sin(rollRad);
+        }
+        auto rotate = [rollCos, rollSin] (dfloat a, dfloat b) {
+            return Vector2f(a * rollCos - b * rollSin, a * rollSin + b * rollCos);
+        };
+
         // The vertices, please.
         if(tex != 0)
         {
             // Should the particle be flat against a plane?
             if(flatOnPlane)
             {
+                Vector2f const c0 = rotate(-size, -size);
+                Vector2f const c1 = rotate(+size, -size);
+                Vector2f const c2 = rotate(+size, +size);
+                Vector2f const c3 = rotate(-size, +size);
+
                 DGL_TexCoord2f(0, 0, 0);
-                DGL_Vertex3f(center.x - size, center.y, center.z - size);
+                DGL_Vertex3f(center.x + c0.x, center.y, center.z + c0.y);
 
                 DGL_TexCoord2f(0, 1, 0);
-                DGL_Vertex3f(center.x + size, center.y, center.z - size);
+                DGL_Vertex3f(center.x + c1.x, center.y, center.z + c1.y);
 
                 DGL_TexCoord2f(0, 1, 1);
-                DGL_Vertex3f(center.x + size, center.y, center.z + size);
+                DGL_Vertex3f(center.x + c2.x, center.y, center.z + c2.y);
 
                 DGL_TexCoord2f(0, 0, 1);
-                DGL_Vertex3f(center.x - size, center.y, center.z + size);
+                DGL_Vertex3f(center.x + c3.x, center.y, center.z + c3.y);
             }
             // Flat against a wall, then?
             else if(flatOnWall)
@@ -766,43 +783,60 @@ static void drawParticles(dint rtype, bool withBlend)
 
                 Vector2f unitVec = lineUnitVector(*pinfo.contact);
 
+                // Corners as (distance along the wall, height).
+                Vector2f const c0 = rotate(-size, -size);
+                Vector2f const c1 = rotate(-size, +size);
+                Vector2f const c2 = rotate(+size, +size);
+                Vector2f const c3 = rotate(+size, -size);
+
                 DGL_TexCoord2f(0, 0, 0);
-                DGL_Vertex3f(projected[0] - size * unitVec.x, center.y - size,
-                           projected[1] - size * unitVec.y);
+                DGL_Vertex3f(projected[0] + c0.x * unitVec.x, center.y + c0.y,
+                           projected[1] + c0.x * unitVec.y);
 
                 DGL_TexCoord2f(0, 1, 0);
-                DGL_Vertex3f(projected[0] - size * unitVec.x, center.y + size,
-                           projected[1] - size * unitVec.y);
+                DGL_Vertex3f(projected[0] + c1.x * unitVec.x, center.y + c1.y,
+                           projected[1] + c1.x * unitVec.y);
 
                 DGL_TexCoord2f(0, 1, 1);
-                DGL_Vertex3f(projected[0] + size * unitVec.x, center.y + size,
-                           projected[1] + size * unitVec.y);
+                DGL_Vertex3f(projected[0] + c2.x * unitVec.x, center.y + c2.y,
+                           projected[1] + c2.x * unitVec.y);
 
                 DGL_TexCoord2f(0, 0, 1);
-                DGL_Vertex3f(projected[0] + size * unitVec.x, center.y - size,
-                           projected[1] + size * unitVec.y);
+                DGL_Vertex3f(projected[0] + c3.x * unitVec.x, center.y + c3.y,
+                           projected[1] + c3.x * unitVec.y);
             }
             else
             {
+                Vector3f leftOffset  = leftoff;
+                Vector3f rightOffset = rightoff;
+                if(pinfo.roll)
+                {
+                    // Rotate the view-plane axes around the view direction.
+                    Vector3f const up   = viewData->upVec * rollCos + viewData->sideVec * rollSin;
+                    Vector3f const side = viewData->sideVec * rollCos - viewData->upVec * rollSin;
+                    leftOffset  = up + side;
+                    rightOffset = up - side;
+                }
+
                 DGL_TexCoord2f(0, 0, 0);
-                DGL_Vertex3f(center.x + size * leftoff.x,
-                           center.y + size * leftoff.y / 1.2f,
-                           center.z + size * leftoff.z);
+                DGL_Vertex3f(center.x + size * leftOffset.x,
+                           center.y + size * leftOffset.y / 1.2f,
+                           center.z + size * leftOffset.z);
 
                 DGL_TexCoord2f(0, 1, 0);
-                DGL_Vertex3f(center.x + size * rightoff.x,
-                           center.y + size * rightoff.y / 1.2f,
-                           center.z + size * rightoff.z);
+                DGL_Vertex3f(center.x + size * rightOffset.x,
+                           center.y + size * rightOffset.y / 1.2f,
+                           center.z + size * rightOffset.z);
 
                 DGL_TexCoord2f(0, 1, 1);
-                DGL_Vertex3f(center.x - size * leftoff.x,
-                           center.y - size * leftoff.y / 1.2f,
-                           center.z - size * leftoff.z);
+                DGL_Vertex3f(center.x - size * leftOffset.x,
+                           center.y - size * leftOffset.y / 1.2f,
+                           center.z - size * leftOffset.z);
 
                 DGL_TexCoord2f(0, 0, 1);
-                DGL_Vertex3f(center.x - size * rightoff.x,
-                           center.y - size * rightoff.y / 1.2f,
-                           center.z - size * rightoff.z);
+                DGL_Vertex3f(center.x - size * rightOffset.x,
+                           center.y - size * rightOffset.y / 1.2f,
+                           center.z - size * rightOffset.z);
             }
         }
         else  // It's a line.

@@ -45,6 +45,8 @@ struct ParticleInfo
     world::BspLeaf *bspLeaf;  ///< Updated when needed.
     Line *contact;            ///< Updated when lines hit/avoided.
     de::dushort yaw, pitch;   ///< Rotation angles (0-65536 => 0-360).
+    de::dushort roll;         ///< Billboard roll angle (0-65536 => 0-360), counterclockwise on screen.
+    de::dfloat rollSpeed;     ///< Billboard roll speed (degrees per second).
 };
 
 /**
@@ -72,7 +74,9 @@ struct Generator
             ZeroYaw        = 0x200, ///< Set particle yaw to zero.
             ZeroPitch      = 0x400, ///< Set particle pitch to zero.
             RandomYaw      = 0x800,
-            RandomPitch    = 0x1000
+            RandomPitch    = 0x1000,
+            ZeroRoll       = 0x2000, ///< Set particle roll to zero.
+            RandomRoll     = 0x4000
         };
         Q_DECLARE_FLAGS(Flags, Flag)
 
