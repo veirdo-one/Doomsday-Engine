@@ -46,17 +46,32 @@ jobs:
           Expand-Archive deps/sdl2_mixer.zip -DestinationPath deps
           Get-ChildItem deps
 
+      - name: Provide DirectX from the Windows SDK
+        shell: pwsh
+        run: |
+          # Doomsday needs dxguid, dsound and dinput8 (DIRECTX_DIR/Lib/x64, DIRECTX_DIR/include).
+          $kit = "${env:ProgramFiles(x86)}/Windows Kits/10"
+          $ver = Get-ChildItem "$kit/Lib" -Directory | Where-Object { Test-Path "$($_.FullName)/um/x64/dxguid.lib" } |
+                 Sort-Object Name | Select-Object -Last 1
+          Write-Host "Windows SDK: $($ver.Name)"
+          New-Item -ItemType Directory -Force dx/Lib/x64 | Out-Null
+          foreach ($lib in 'dxguid.lib', 'dsound.lib', 'dinput8.lib') {
+              Copy-Item "$($ver.FullName)/um/x64/$lib" dx/Lib/x64/
+          }
+          New-Item -ItemType Directory -Force dx/include | Out-Null
+          foreach ($h in 'dsound.h', 'dinput.h') {
+              Copy-Item "$kit/Include/$($ver.Name)/um/$h" dx/include/
+          }
+          Get-ChildItem -Recurse dx | Select-Object FullName
+
       - name: Configure
         shell: pwsh
         run: |
           $qmake = Join-Path $env:QT_ROOT_DIR 'bin/qmake.exe'
-          # DirectSound is skipped: the default audio driver is SDL_mixer and the
-          # DirectX SDK is not needed that way.
-          (Get-Content doomsday/apps/plugins/CMakeLists.txt) -replace 'add_subdirectory \(directsound\)', '# add_subdirectory (directsound)' |
-            Set-Content doomsday/apps/plugins/CMakeLists.txt
           cmake -S doomsday -B build -G "Visual Studio 17 2022" -A x64 `
             -DQMAKE="$qmake" `
             -DSDL2_DIR="$PWD/deps" `
+            -DDIRECTX_DIR="$PWD/dx" `
             -DDENG_BUILD=$env:BUILD_NUMBER `
             -DDENG_ENABLE_TURBO=OFF `
             -DDENG_ENABLE_COTIRE=OFF `

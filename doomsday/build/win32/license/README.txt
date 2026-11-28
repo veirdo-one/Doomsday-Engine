@@ -39,9 +39,8 @@ The packager makes no claim of copyright over Doomsday Engine.
 Differences from the official 2.3.2 Windows package
 ---------------------------------------------------
 
-This package is built without the proprietary FMOD library, the FluidSynth
-plugin and the DirectSound plugin. Sound effects and music are played through
-SDL_mixer. MIDI music is played by SDL_mixer through the Windows MIDI synthesizer,
+This package is built without the proprietary FMOD library and without the
+FluidSynth plugin. Sound effects and music are played through SDL_mixer. MIDI music is played by SDL_mixer through the Windows MIDI synthesizer,
 so it may sound different from the official package.
 
 To use FMOD you can copy fmod64.dll (bin) and audio_fmod.dll (bin/plugins) from
