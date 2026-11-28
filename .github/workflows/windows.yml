@@ -1,0 +1,120 @@
+name: Windows build
+
+# Builds Doomsday Engine for 64-bit Windows with Visual Studio and Qt 5, and uploads
+# a self-contained zip as a workflow artifact.
+
+on:
+  push:
+    branches: [macos-arm64-build3869]
+    paths:
+      - '.github/workflows/windows.yml'
+      - 'doomsday/**'
+  workflow_dispatch:
+
+env:
+  BUILD_NUMBER: '3870'
+  SDL2_VERSION: '2.30.9'
+  SDL2_MIXER_VERSION: '2.8.0'
+
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - name: Check out the source
+        uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - name: Install Qt 5.15
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '5.15.2'
+          host: 'windows'
+          target: 'desktop'
+          arch: 'win64_msvc2019_64'
+          cache: true
+
+      - name: Download SDL2 and SDL2_mixer
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force deps | Out-Null
+          $sdl = "https://github.com/libsdl-org/SDL/releases/download/release-$env:SDL2_VERSION/SDL2-devel-$env:SDL2_VERSION-VC.zip"
+          $mix = "https://github.com/libsdl-org/SDL_mixer/releases/download/release-$env:SDL2_MIXER_VERSION/SDL2_mixer-devel-$env:SDL2_MIXER_VERSION-VC.zip"
+          Invoke-WebRequest $sdl -OutFile deps/sdl2.zip
+          Invoke-WebRequest $mix -OutFile deps/sdl2_mixer.zip
+          Expand-Archive deps/sdl2.zip -DestinationPath deps
+          Expand-Archive deps/sdl2_mixer.zip -DestinationPath deps
+          Get-ChildItem deps
+
+      - name: Configure
+        shell: pwsh
+        run: |
+          $qmake = Join-Path $env:Qt5_Dir 'bin/qmake.exe'
+          # DirectSound is skipped: the default audio driver is SDL_mixer and the
+          # DirectX SDK is not needed that way.
+          (Get-Content doomsday/apps/plugins/CMakeLists.txt) -replace 'add_subdirectory \(directsound\)', '# add_subdirectory (directsound)' |
+            Set-Content doomsday/apps/plugins/CMakeLists.txt
+          cmake -S doomsday -B build -G "Visual Studio 17 2022" -A x64 `
+            -DQMAKE="$qmake" `
+            -DSDL2_DIR="$PWD/deps" `
+            -DDENG_BUILD=$env:BUILD_NUMBER `
+            -DDENG_ENABLE_TURBO=OFF `
+            -DDENG_ENABLE_COTIRE=OFF `
+            -DDENG_ENABLE_SDK=OFF `
+            -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+
+      - name: Build
+        run: cmake --build build --config Release --parallel
+
+      - name: Install
+        run: cmake --install build --config Release --prefix dist/doomsday
+
+      - name: Add the Microsoft C++ runtime, licenses and README
+        shell: pwsh
+        run: |
+          $root = "dist/doomsday"
+          # Application-local copy of the Visual C++ runtime (allowed by Microsoft's redistribution terms).
+          $crt = Get-ChildItem "C:/Program Files/Microsoft Visual Studio/2022/*/VC/Redist/MSVC/*/x64/Microsoft.VC143.CRT" -Directory |
+                 Sort-Object FullName | Select-Object -Last 1
+          Copy-Item "$($crt.FullName)/*.dll" "$root/bin/"
+          Copy-Item doomsday/gpl-3.0.txt "$root/GPL-3.0.txt"
+          Copy-Item doomsday/lgpl-3.0.txt "$root/LGPL-3.0.txt"
+          Copy-Item doomsday/build/win32/license/README.txt "$root/README.txt"
+          Copy-Item doomsday/build/win32/license/THIRD-PARTY-NOTICES.txt "$root/THIRD-PARTY-NOTICES.txt"
+          Get-ChildItem $root
+          Get-ChildItem "$root/bin" | Select-Object -First 80 Name
+
+      - name: Smoke test
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          & dist/doomsday/bin/doomsday-server.exe -version
+
+      - name: Make the zip
+        shell: pwsh
+        run: |
+          $ver = (Select-String -Path doomsday/cmake/Version.cmake -Pattern '^set \(DENG_VERSION_(MAJOR|MINOR|PATCH) (\d+)\)').Matches |
+                 Select-Object -First 3 | ForEach-Object { $_.Groups[2].Value }
+          $ver = $ver -join '.'
+          $name = "doomsday_$ver-build$($env:BUILD_NUMBER)_x64"
+          Rename-Item dist/doomsday $name
+          Compress-Archive -Path "dist/$name" -DestinationPath "dist/$name.zip"
+          "ZIP_NAME=$name.zip" | Out-File -FilePath $env:GITHUB_ENV -Append
+          Get-FileHash "dist/$name.zip" -Algorithm SHA256
+
+      - name: Upload the zip
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.ZIP_NAME }}
+          path: dist/${{ env.ZIP_NAME }}
+          if-no-files-found: error
+
+      - name: Upload the build log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cmake-logs
+          path: |
+            build/CMakeFiles/CMakeOutput.log
+            build/CMakeFiles/CMakeError.log
+          if-no-files-found: ignore

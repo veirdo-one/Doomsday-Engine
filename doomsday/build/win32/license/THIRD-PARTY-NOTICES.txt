@@ -1,0 +1,36 @@
+Third-Party Notices
+===================
+
+The Windows package contains the following third-party components. Each is
+distributed under its own license; the license terms of each component apply to
+that component. The source code of each component is available from its upstream
+project.
+
+Open Asset Import Library (assimp), customized fork
+    BSD 3-Clause license. Source: doomsday/external/assimp in the Doomsday
+    source (https://github.com/skyjake/assimp); upstream
+    https://github.com/assimp/assimp
+
+zlib (zlibwapi.dll)
+    zlib license. https://zlib.net
+
+Qt 5 (Qt5Core, Qt5Gui, Qt5Widgets, Qt5Network, Qt5Svg, platform and image
+format plugins)
+    GNU Lesser General Public License (LGPL) version 3. https://www.qt.io
+
+SDL 2 (SDL2.dll), SDL2_mixer (SDL2_mixer.dll)
+    zlib license. https://libsdl.org
+
+GeneralUser GS soundfont (in the net.dengine.client.pack package)
+    By S. Christian Collins. Distributed under its own license, which is
+    included with the soundfont (audio/GeneralUser GS.471/LICENSE.txt).
+
+Microsoft Visual C++ runtime (msvcp140*.dll, vcruntime140*.dll, concrt140.dll)
+    Redistributable files provided by Microsoft under the Visual Studio license
+    terms for application-local deployment.
+
+Not included
+------------
+
+The proprietary FMOD audio library and any game data (WAD files) are not
+included in this package.
