@@ -42,6 +42,14 @@ libgui requires the [Open Asset Import Library](http://assimp.sourceforge.net/li
 
 The optional FMOD audio plugin requires the [FMOD Studio Low-Level Programmer API](http://www.fmod.org/download).
 
+## macOS on Apple Silicon
+
+This branch builds natively for Apple Silicon Macs (arm64). See `doomsday/build/macx/build_arm64.sh` for the build and `doomsday/build/macx/make_dmg.sh` for the disk image. Without FMOD, music is played through the FluidSynth plugin and SDL_mixer.
+
+## Particle roll
+
+Billboard particles can rotate. See [doomsday/doc/particle-roll.md](doomsday/doc/particle-roll.md) for the new `Roll` and `Roll resistance` Generator stage keys and the `ptf_rndroll` and `ptf_zeroroll` flags.
+
 ## Branches
 
 The following branches are currently active in the repository.

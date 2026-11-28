@@ -1,5 +1,5 @@
-Doomsday Engine 2.3.2 (build 3869) for macOS on Apple Silicon (arm64)
-=====================================================================
+Doomsday Engine 2.3.3 (Candidate, build 3870) for macOS on Apple Silicon (arm64)
+================================================================================
 
 Doomsday Engine is a free, portable, enhanced source port of id Software's
 Doom and Doom II, and of Raven Software's Heretic and Hexen.
@@ -18,15 +18,20 @@ with ABSOLUTELY NO WARRANTY; see the license texts for details.
 About this package
 ------------------
 
-This is the upstream "stable" branch of Doomsday Engine at build 3869,
-ported to run natively on Apple Silicon Macs. The changes to the upstream
-source are limited to:
+This is the upstream "stable" branch of Doomsday Engine (2.3.2, build 3869),
+ported to run natively on Apple Silicon Macs. The version number continues the
+upstream numbering: 2.3.3, build 3870. The changes to the upstream source are
+limited to:
 
   - fixes for building with current Apple Clang (qualified calls to round<int>);
   - an arm64 platform identifier, so the updater does not offer x86_64 builds;
   - mouse input on macOS: raw mouse deltas are used while the mouse is captured;
   - audio: streaming support in the SDL_mixer driver, which allows the
     FluidSynth music playback to work without the proprietary FMOD library;
+  - particles: billboard particles can roll (rotate) around the view axis.
+    Generator stages have new keys Roll (degrees per second) and
+    Roll resistance, and new flags ptf_zeroroll and ptf_rndroll (alias
+    ptf_randomroll) for the starting angle;
   - scripts for building the macOS arm64 package.
 
 These modifications are released under the same license as the part of
@@ -39,7 +44,7 @@ Source code
 The complete corresponding source code for this package, including the build
 scripts, is available at:
 
-    https://github.com/veirdo-one/Doomsday-Engine/tree/macos-arm64-build3869
+    https://github.com/veirdo-one/Doomsday-Engine/tree/macos-arm64-3870
 
 The original project source is available at:
 

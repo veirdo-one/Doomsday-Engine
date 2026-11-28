@@ -7,7 +7,7 @@
 # Usage: doomsday/build/macx/build_arm64.sh [build-number]
 set -euo pipefail
 
-BUILD_NUMBER="${1:-3869}"
+BUILD_NUMBER="${1:-3870}"
 SRC="$(cd "$(dirname "$0")/../.." && pwd)"
 ROOT="$(cd "$SRC/.." && pwd)"
 BUILD="$ROOT/build"

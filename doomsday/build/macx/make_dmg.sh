@@ -5,8 +5,10 @@
 # Usage: doomsday/build/macx/make_dmg.sh [build-number]
 set -euo pipefail
 
-BUILD_NUMBER="${1:-3869}"
+BUILD_NUMBER="${1:-3870}"
 SRC="$(cd "$(dirname "$0")/../.." && pwd)"
+# Major.minor.patch, from Version.cmake.
+VERSION="$(grep -E '^set \(DENG_VERSION_(MAJOR|MINOR|PATCH) [0-9]+\)' "$SRC/cmake/Version.cmake" | head -3 | sed -E 's/.* ([0-9]+)\)/\1/' | paste -sd. -)"
 ROOT="$(cd "$SRC/.." && pwd)"
 PREFIX="$ROOT/install"
 DIST="$ROOT/dist"
@@ -23,7 +25,7 @@ cp "$SRC/build/macx/license/README.txt" "$SRC/build/macx/license/THIRD-PARTY-NOT
 
 codesign -v --deep "$STAGE/Doomsday.app"
 
-OUT="$DIST/doomsday_2.3.2-build${BUILD_NUMBER}_arm64.dmg"
-hdiutil create -volname "Doomsday 2.3.2 build $BUILD_NUMBER (arm64)" \
+OUT="$DIST/doomsday_${VERSION}-build${BUILD_NUMBER}_arm64.dmg"
+hdiutil create -volname "Doomsday $VERSION build $BUILD_NUMBER (arm64)" \
     -srcfolder "$STAGE" -fs HFS+ -format UDZO -ov "$OUT"
 shasum -a 256 "$OUT"
