@@ -47,7 +47,7 @@ static String const DEF_DURATION      ("duration");
 static String const DEF_ENABLED       ("enabled");
 static String const DEF_LOOPING       ("looping");
 static String const DEF_NODE          ("node");
-static String const DEF_PRIORITY      ("priority");
+static String const DEF_PRIORITY_KEY  ("priority"); // not DEF_PRIORITY: a macro in the Windows SDK
 static String const DEF_PROBABILITY   ("prob");
 static String const DEF_SPEED         ("speed");
 static String const DEF_VARIABLE      ("variable");
@@ -691,7 +691,7 @@ void StateAnimator::triggerByState(String const &stateName)
                 if (isRunning(animId, node)) continue;
             }
 
-            int const priority = seq.def->geti(DEF_PRIORITY, ANIM_DEFAULT_PRIORITY);
+            int const priority = seq.def->geti(DEF_PRIORITY_KEY, ANIM_DEFAULT_PRIORITY);
 
             // Look up the timeline.
             Timeline *timeline = seq.timeline;
